@@ -18,3 +18,20 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm run build
+  infrastructure:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate Compose configuration
+        run: docker compose -f compose.yaml config --quiet
+      - name: Start database and cache
+        run: docker compose -f compose.yaml up -d --wait --wait-timeout 120
+      - name: Verify PostgreSQL
+        run: docker compose -f compose.yaml exec -T postgres pg_isready -U store -d ledger_store
+      - name: Verify Redis
+        run: test "$(docker compose -f compose.yaml exec -T redis redis-cli ping | tr -d '\r')" = "PONG"
+      - name: Verify Redis persistence configuration
+        run: docker compose -f compose.yaml exec -T redis redis-cli CONFIG GET appendonly
+      - name: Clean up
+        if: always()
+        run: docker compose -f compose.yaml down -v --remove-orphans
