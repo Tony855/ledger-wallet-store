@@ -28,9 +28,9 @@ BEGIN
     (variant_id, movement_type, quantity_delta, reference_type, reference_id, reason)
   VALUES (variant_id, 'opening', 5, 'ci_test', 'catalog-inventory-001', 'Initial CI stock');
 
-  UPDATE commerce.inventory_balances
+  UPDATE commerce.inventory_balances AS balance
   SET reserved = 2, version = version + 1, updated_at = now()
-  WHERE variant_id = variant_id;
+  WHERE balance.variant_id = variant_id;
 
   IF NOT EXISTS (
     SELECT 1 FROM commerce.inventory_balances
