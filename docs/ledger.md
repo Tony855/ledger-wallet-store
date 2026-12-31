@@ -4,7 +4,7 @@
 |---|---|---|
 | Repository baseline and project rules | Complete | README and docs committed |
 | Local database/cache compose | Complete | PostgreSQL and Redis services defined |
-| Storefront shell and locale routes | In progress | Build, typecheck, route and mobile checks |
+| Storefront shell and locale routes | In progress | Next.js 16.5.3 + React/React DOM 19.3.1 upgrade committed; build, typecheck, route and mobile checks pending |
 | Product/catalog administration | Pending | API-backed localized catalog and admin CRUD |
 | Cart and checkout | Pending | Server pricing, stock reservation and order tests |
 | NestJS commerce API | Pending | Auth, RBAC, validation, audit and integration tests |
