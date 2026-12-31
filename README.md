@@ -13,6 +13,14 @@ A multilingual Ledger hardware-wallet storefront and Telegram ordering system. W
 
 See `docs/architecture.md`, `docs/i18n.md`, and `docs/payment-safety.md`.
 
-Copy `.env.example` to `.env`, set local values, then run `docker compose up -d`.
+## Local setup
+
+1. Copy `.env.example` to `.env`.
+2. Generate a strong database password, for example with `openssl rand -base64 36`.
+3. Set the same password in `POSTGRES_PASSWORD` and `DATABASE_URL` in `.env`. Do not commit `.env`.
+4. Start infrastructure with `docker compose up -d --wait`.
+5. Check service health with `docker compose ps`.
+
+The Compose file intentionally refuses to start if `POSTGRES_PASSWORD` is missing. The example password is a placeholder and must be replaced before use.
 
 Mainnet payments remain disabled until isolated signing and operational security are reviewed.
