@@ -30,6 +30,12 @@ jobs:
         run: docker compose -f compose.yaml up -d --wait --wait-timeout 120
       - name: Verify PostgreSQL
         run: docker compose -f compose.yaml exec -T postgres pg_isready -U store -d ledger_store
+      - name: Apply catalog and inventory migration
+        run: docker compose -f compose.yaml exec -T postgres psql -v ON_ERROR_STOP=1 -U store -d ledger_store < db/migrations/0001_catalog_inventory.sql
+      - name: Verify catalog schema and append-only inventory ledger
+        run: |
+          docker compose -f compose.yaml exec -T postgres psql -v ON_ERROR_STOP=1 -U store -d ledger_store -c "SELECT to_regclass('commerce.products'), to_regclass('commerce.product_translations'), to_regclass('commerce.product_variants'), to_regclass('commerce.inventory_balances'), to_regclass('commerce.inventory_movements');" | grep -q "inventory_movements"
+          docker compose -f compose.yaml exec -T postgres psql -v ON_ERROR_STOP=1 -U store -d ledger_store -c "SELECT 1 FROM pg_trigger WHERE tgname = 'inventory_movements_append_only' AND NOT tgisinternal;" | grep -q 1
       - name: Verify Redis
         run: test "$(docker compose -f compose.yaml exec -T redis redis-cli ping | tr -d '\r')" = "PONG"
       - name: Verify Redis persistence configuration
